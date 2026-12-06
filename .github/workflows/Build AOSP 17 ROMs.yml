@@ -42,7 +42,7 @@ jobs:
           TARGET="${{ inputs.rom_target || 'all' }}"
           ALL='[
             {"id":"evox","title":"Evolution X 12.4 GAPPS","tag_prefix":"evox-12.4","zip_prefix":"EvolutionX-12.4-GAPPS-A17","version":"12.4-20261201","url":"https://github.com/Doze-off/EvoX_treble/releases/download/2026-12-01/Evox-12.4-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"},
-            {"id":"crdroid","title":"crDroid 13.1 GAPPS","tag_prefix":"crdroid-13.1","zip_prefix":"crDroid-13.1-GAPPS-A17","version":"13.1-20261202","url":"https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-Official-20261202.img.xz"}
+            {"id":"crdroid","title":"crDroid 13.1 GAPPS","tag_prefix":"crdroid-13.1","zip_prefix":"crDroid-13.1-GAPPS-A17","version":"13.1-20261202","url":"https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-20261202.img.xz"}
           ]'
           if [ "$TARGET" = "all" ]; then
             MAT=$(echo "$ALL" | jq -c '{include: .}')
@@ -118,11 +118,11 @@ jobs:
             exit 1
           fi
 
-          # Expand before unsharing deduplicated EXT4 shared_blocks (common in Treble GSIs)
-          truncate -s +512M "$WORK_DIR/system.img"
+          # Expand file + resize2fs FIRST so unshare_blocks has free blocks to clone into!
+          truncate -s +1G "$WORK_DIR/system.img"
+          resize2fs -f "$WORK_DIR/system.img"
           e2fsck -E unshare_blocks -fy "$WORK_DIR/system.img" || true
           tune2fs -O ^read-only "$WORK_DIR/system.img" || true
-          resize2fs "$WORK_DIR/system.img"
           e2fsck -fy "$WORK_DIR/system.img" || true
 
           sudo mkdir -p "$MNT_DIR"
