@@ -31,26 +31,34 @@ permissions:
   contents: write
 
 jobs:
+  select:
+    name: Select AOSP 17 build targets
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        run: |
+          TARGET="${{ inputs.rom_target || 'all' }}"
+          ALL='[
+            {"id":"evox","title":"Evolution X 12.4 GAPPS","tag_prefix":"evox-12.4","zip_prefix":"EvolutionX-12.4-GAPPS-A17","version":"12.4-20261201","url":"https://github.com/Doze-off/EvoX_treble/releases/download/2026-12-01/Evox-12.4-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"},
+            {"id":"crdroid","title":"crDroid 13.1 GAPPS","tag_prefix":"crdroid-13.1","zip_prefix":"crDroid-13.1-GAPPS-A17","version":"13.1-20261202","url":"https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-Official-20261202.img.xz"}
+          ]'
+          if [ "$TARGET" = "all" ]; then
+            MAT=$(echo "$ALL" | jq -c '{include: .}')
+          else
+            MAT=$(echo "$ALL" | jq -c --arg t "$TARGET" '{include: [.[] | select(.id == $t)]}')
+          fi
+          echo "matrix=$MAT" >> "$GITHUB_OUTPUT"
+          echo "Selected matrix: $MAT"
+
   build:
     name: Build ${{ matrix.title }} -> Infinix Note 30 (X6833B)
+    needs: select
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - id: evox
-            title: "Evolution X 12.4 GAPPS"
-            tag_prefix: "evox-12.4"
-            zip_prefix: "EvolutionX-12.4-GAPPS-A17"
-            version: "12.4-20261201"
-            url: "https://github.com/Doze-off/EvoX_treble/releases/download/2026-12-01/Evox-12.4-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"
-          - id: crdroid
-            title: "crDroid 13.1 GAPPS"
-            tag_prefix: "crdroid-13.1"
-            zip_prefix: "crDroid-13.1-GAPPS-A17"
-            version: "13.1-20261202"
-            url: "https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-Official-20261202.img.xz"
-    if: ${{ (inputs.rom_target || 'all') == 'all' || inputs.rom_target == matrix.id }}
+      matrix: ${{ fromJson(needs.select.outputs.matrix) }}
 
     env:
       WORK_DIR: /home/runner/aosp17_work
