@@ -3,7 +3,7 @@
 Automated GitHub Actions pipeline that patches and packages the latest **Android 17** AOSP custom ROMs — **Evolution X 12.4 GAPPS** and **crDroid 13.1 GAPPS** — into **1-click recovery-flashable dynamic-partition ZIPs** pre-configured for the **Infinix Note 30 (`X6833B`, MediaTek Helio G99 `MT6789`)**.
 
 > **1-Click Single Flashable ZIPs (SourceForge Global Mirrors):**
-> [Download from SourceForge (`AOSP-Android17/`)](https://sourceforge.net/projects/hyperos4-infinix-x6833b/files/AOSP-Android17/)
+> [Download from SourceForge (`AOSP-Android17/`)](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/)
 
 > **Status:** Automated CI builds with EXT4 `e2fsck -fn` integrity checks, preserved SELinux xattrs, binary Linux `5.10` patches, and super partition budget validation. Hardware testing on `X6833B` is recommended after backing up your data. Does **not** include root (preserves any existing KernelSU-Next / Magisk on `boot`).
 
@@ -37,7 +37,7 @@ Automated GitHub Actions pipeline that patches and packages the latest **Android
 
 ## Flashing Instructions
 
-1. Download the single `.zip` for **Evolution X 12.4** or **crDroid 13.1** from [SourceForge (`AOSP-Android17/`)](https://sourceforge.net/projects/hyperos4-infinix-x6833b/files/AOSP-Android17/) (or GitHub Releases).
+1. Download the single `.zip` for **Evolution X 12.4** or **crDroid 13.1** from [SourceForge (`AOSP-Android17/`)](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/) (or GitHub Releases).
 2. Boot into **OrangeFox, TWRP, PBRP, or SHRP** recovery.
 3. Flash the ZIP directly.
 4. **First install / switching ROMs:** go to **Wipe → Format Data** → type `yes`.
