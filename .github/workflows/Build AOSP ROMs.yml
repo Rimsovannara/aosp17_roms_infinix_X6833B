@@ -18,6 +18,11 @@ on:
         required: false
         default: true
         type: boolean
+      release_rev:
+        description: "Optional revision label (e.g. r7); defaults to r<run_number>"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.rom_target || 'default' }}
@@ -296,11 +301,14 @@ jobs:
           pigz -6 -c "$WORK_DIR/system.img" > "$STAGE/images/system.img.gz"
           rm -f "$WORK_DIR/system.img"
 
-          ZIP_NAME="${{ matrix.zip_prefix }}-${{ matrix.version }}-X6833B-r${GITHUB_RUN_NUMBER}.zip"
+          REV="${{ inputs.release_rev }}"
+          if [ -z "$REV" ]; then REV="r${GITHUB_RUN_NUMBER}"; fi
+          ZIP_NAME="${{ matrix.zip_prefix }}-${{ matrix.version }}-X6833B-${REV}.zip"
           (cd "$STAGE" && zip -0 -r "$OUT_DIR/$ZIP_NAME" META-INF images port_report.json)
           ls -lh "$OUT_DIR/$ZIP_NAME"
           (cd "$OUT_DIR" && sha256sum "$ZIP_NAME" > SHA256SUMS.txt && cat SHA256SUMS.txt)
           echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
+          echo "REV=$REV" >> "$GITHUB_ENV"
 
       - name: Upload single unsplit ZIP to SourceForge FRS
         if: ${{ inputs.publish_release != false }}
@@ -351,7 +359,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ matrix.tag_prefix }}-r${GITHUB_RUN_NUMBER}"
+          TAG="${{ matrix.tag_prefix }}-${REV}"
           ZIP_PATH="$OUT_DIR/$ZIP_NAME"
           SZ=$(stat -c%s "$ZIP_PATH")
           ASSETS_DIR="$OUT_DIR/release_assets"
@@ -384,8 +392,8 @@ jobs:
 
           ### X6833B Patches & Helio G99 Champion 120 Hz Tuning Baked In
           - **Linux 5.10 Compatibility Fixes**: Binary-patched 64-bit & 32-bit \`libutils.so\` (\`epoll_pwait2\` → \`epoll_pwait\` when used), Linux \`5.10\` BPF / \`apexd\` non-blocking init shims, \`VNDK 31\` VINTF registration, and HWC 2.3 \`libsurfaceflinger.so\` patch.
-          - **X6833B Display & Backlight**: Signed \`X6833BFrameworkResOverlay.apk\` (12-bit IPS LCD backlight + exact X6833B auto-brightness curve + OLED AOD disabled) + \`ro.vendor.transsion.backlight_hal.optimization=1\` + \`460\` DPI.
-          - **Helio G99 Champion 120 Hz Smoothness Stack**: Native Skia Vulkan HWUI (\`skiavk\`), single-pass \`Kawase\` blur, \`2 ms\` HWC min duration, \`11.1 / 13.8–16.6 ms\` SF pacing, \`acquired_buffers=4\`, \`has_wide_color_display=false\`, \`sf.cpupolicy=0\`, GED fast GPU DVFS, FPSGO 120 Hz rescue, \`6 ms\` CFS preemption, EAS \`uclamp\` (\`display=35%\`, \`fg=15%\`, \`rt=360\`), lockless UFS \`none\`, USAP pool, and LITTLE-core \`dex2oat\` isolation.
+          - **120 Hz Smoothness & Display**: True \`120 Hz\` (\`8.33 ms\`) SurfaceFlinger pacing, pure hardware HWC \`DEVICE\` composition (expensive full-screen GPU window blur disabled), signed \`X6833BFrameworkResOverlay.apk\` (12-bit IPS LCD backlight + exact X6833B auto-brightness + \`120 Hz\` default + OLED AOD disabled), and \`460\` DPI.
+          - **NFC & Full Hardware**: NXP HIDL 1.2 NFC fix (\`ro.nfc.get_caps_supported=false\`), Dual-SIM 4G LTE RIL, Wi-Fi, Bluetooth, Cameras, Side Fingerprint, and Mali-G57 Skia Vulkan HWUI (\`skiavk\`).
           - **1-Click Dynamic-Partition Recovery Installer**: Automatically resizes \`product\` & \`system_ext\` to \`0\`, expands \`system\` on the active slot, flashes the patched image, and backs up + disables \`vbmeta\` AVB flags.
 
           ### Safety Guarantees
@@ -396,7 +404,7 @@ jobs:
           GH_OK=0
           for attempt in 1 2 3; do
             if gh release create "$TAG" "$ASSETS_DIR"/* \
-              --title "${{ matrix.title }} (Android ${{ matrix.android }}) for Infinix Note 30 (X6833B) — r${GITHUB_RUN_NUMBER}" \
+              --title "${{ matrix.title }} (Android ${{ matrix.android }}) for Infinix Note 30 (X6833B) — ${REV}" \
               --notes-file "$NOTES_FILE"; then
               GH_OK=1
               break
@@ -409,3 +417,9 @@ jobs:
             echo "::error::gh release create failed after 3 attempts!"
             exit 1
           fi
+
+          # Remove superseded older GitHub releases for this exact ROM prefix
+          for OLD_TAG in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E "^${{ matrix.tag_prefix }}-r[0-9]+$" | grep -vx "$TAG" || true); do
+            echo "Cleaning old GitHub release: $OLD_TAG"
+            gh release delete "$OLD_TAG" --cleanup-tag --yes || true
+          done
