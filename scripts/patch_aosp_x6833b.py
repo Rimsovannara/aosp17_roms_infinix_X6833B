@@ -104,6 +104,10 @@ def patch_props(sys_root: Path, stats: dict, *, performance_build: bool = True) 
         "ro.vndk.version": "31",
         "ro.product.vndk.version": "31",
         "ro.vendor.transsion.backlight_hal.optimization": "1",
+        # X6833B NXP SN1xx/SN2xx HIDL 1.2 NFC HAL does not answer NCI_ANDROID_GET_CAPS (2F 0C 01 00);
+        # prevents nfc_ncif_cmd_timeout() SIGABRT loop on Android 16 QPR2 NfcNciApex
+        "ro.nfc.get_caps_supported": "false",
+        "ro.nfc.observe_mode_supported": "false",
         # Mali-G57 MC2 native Skia Vulkan HWUI + SkiaGL RenderEngine with single-pass Kawase blur
         "ro.hwui.use_vulkan": "true",
         "debug.hwui.renderer": "skiavk",

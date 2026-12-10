@@ -5,6 +5,9 @@ on early-init
     write /dev/kmsg "AOSP17_X6833B: early-init reached"
     # Enable Transsion MediaTek Lights HAL 8-bit ARGB -> 12-bit (0..4095) LCD backlight scaling
     setprop ro.vendor.transsion.backlight_hal.optimization 1
+    # Prevent Android 16 NfcNciApex 2F0C0100 GET_CAPS timeout crash on X6833B NXP HIDL 1.2 NFC HAL
+    setprop ro.nfc.get_caps_supported false
+    setprop ro.nfc.observe_mode_supported false
 
 on init
     write /dev/kmsg "AOSP17_X6833B: init reached"

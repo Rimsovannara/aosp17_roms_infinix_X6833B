@@ -42,6 +42,8 @@ class Aosp17PatcherTests(unittest.TestCase):
             self.assertIn("debug.hwui.renderer=skiavk", txt)
             self.assertIn("debug.renderengine.blur_algorithm=kawase", txt)
             self.assertIn("ro.debuggable=0", txt)
+            self.assertIn("ro.nfc.get_caps_supported=false", txt)
+            self.assertIn("ro.nfc.observe_mode_supported=false", txt)
 
         self.assertTrue((self.sys_root / "system" / "etc" / "init" / "init.x6833b_aosp.rc").exists())
         bpf_txt = (self.sys_root / "system" / "etc" / "init" / "bpfloader.rc").read_text()
