@@ -11,6 +11,10 @@
     <!-- Disable OLED Always-On Display on X6833B IPS LCD -->
     <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
 
+    <!-- Smooth 120 Hz default refresh rate on X6833B IPS LCD -->
+    <integer name="config_defaultPeakRefreshRate">120</integer>
+    <integer name="config_defaultRefreshRate">120</integer>
+
     <!-- Stock Infinix Note 30 (X6833B) LCD brightness range -->
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.4</item>
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.004</item>

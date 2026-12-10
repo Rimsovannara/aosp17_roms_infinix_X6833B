@@ -19,26 +19,28 @@ on init
     setprop vendor.debug.sf.cpupolicy 0
     setprop vendor.debug.sf.cpupolicy.upbound_uclamp_max_ll 1024
 
-    # Proven Helio G99 120Hz SurfaceFlinger pacing & 2ms HWC min duration
+    # True 120Hz (8.33ms period) SurfaceFlinger pacing & 2ms HWC min duration
     setprop vendor.debug.sf.hwc.min.duration 2000000
     setprop debug.sf.high_fps.hwc.min.duration 2000000
     setprop debug.sf.hwc.min.duration 2000000
-    setprop debug.sf.late.app.duration 11100000
-    setprop debug.sf.late.sf.duration 13800000
-    setprop debug.sf.early.app.duration 11100000
-    setprop debug.sf.early.sf.duration 15600000
-    setprop debug.sf.earlyGl.app.duration 11100000
-    setprop debug.sf.earlyGl.sf.duration 16600000
-    setprop debug.sf.high_fps.early.app.duration 11100000
-    setprop debug.sf.high_fps.early.sf.duration 15600000
-    setprop debug.sf.high_fps.earlyGl.app.duration 11100000
-    setprop debug.sf.high_fps.earlyGl.sf.duration 16600000
-    setprop debug.sf.high_fps.late.app.duration 11100000
-    setprop debug.sf.high_fps.late.sf.duration 13800000
-    setprop debug.sf.default_idle_timer_ms 1100
-    setprop debug.sf.set_idle_timer_ms 1100
-    setprop debug.sf.enable_gl_backpressure 0
+    setprop debug.sf.late.app.duration 6800000
+    setprop debug.sf.late.sf.duration 5000000
+    setprop debug.sf.early.app.duration 7300000
+    setprop debug.sf.early.sf.duration 6000000
+    setprop debug.sf.earlyGl.app.duration 7300000
+    setprop debug.sf.earlyGl.sf.duration 7000000
+    setprop debug.sf.high_fps.early.app.duration 7300000
+    setprop debug.sf.high_fps.early.sf.duration 6000000
+    setprop debug.sf.high_fps.earlyGl.app.duration 7300000
+    setprop debug.sf.high_fps.earlyGl.sf.duration 7000000
+    setprop debug.sf.high_fps.late.app.duration 6800000
+    setprop debug.sf.high_fps.late.sf.duration 5000000
+    setprop debug.sf.default_idle_timer_ms 3000
+    setprop debug.sf.set_idle_timer_ms 3000
+    setprop debug.sf.disable_backpressure 0
+    setprop debug.sf.enable_gl_backpressure 1
     setprop debug.hwui.initialize_gl_always 1
+    setprop persist.sys.sf.disable_blurs 1
 
     # Mali-G57 MC2 native Skia Vulkan HWUI + SkiaGL RenderEngine with single-pass Kawase blur
     setprop debug.hwui.renderer skiavk

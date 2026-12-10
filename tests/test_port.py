@@ -44,6 +44,8 @@ class Aosp17PatcherTests(unittest.TestCase):
             self.assertIn("ro.debuggable=0", txt)
             self.assertIn("ro.nfc.get_caps_supported=false", txt)
             self.assertIn("ro.nfc.observe_mode_supported=false", txt)
+            self.assertIn("ro.surface_flinger.supports_background_blur=0", txt)
+            self.assertIn("debug.sf.late.sf.duration=5000000", txt)
 
         self.assertTrue((self.sys_root / "system" / "etc" / "init" / "init.x6833b_aosp.rc").exists())
         bpf_txt = (self.sys_root / "system" / "etc" / "init" / "bpfloader.rc").read_text()
