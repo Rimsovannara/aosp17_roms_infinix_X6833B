@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       rom_target:
-        description: "Targets: batch_new_all (14 new), batch_a17_new (6 A17), batch_a16_new (8 A16), all (16), or comma-separated IDs"
+        description: "Targets: batch_new_all (20 new), batch_a17_new (6 A17), batch_a16_new (8 A16), batch_tier3 (6 A16), all (22), or comma-separated IDs"
         required: false
         default: "batch_new_all"
         type: string
@@ -20,7 +20,7 @@ on:
         type: boolean
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.rom_target || 'default' }}
   cancel-in-progress: false
 
 permissions:
@@ -60,17 +60,26 @@ jobs:
               {"id":"voltage","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"VoltageOS 5.11 Vanilla","tag_prefix":"voltage-5.11","zip_prefix":"VoltageOS-5.11-Vanilla-A16","version":"5.11-20260711","url":"https://github.com/Doze-off/voltage_a16_treble/releases/download/2026-07-11-hotfix/Voltage-5.11-GSI_treble_arm64-ab-EXT4-20260711-hotfix.img.xz"},
               {"id":"lineage23","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"LineageOS 23.2 GAPPS","tag_prefix":"lineage-23.2","zip_prefix":"LineageOS-23.2-GAPPS-A16","version":"23.2-20260603","url":"https://github.com/Doze-off/lineage_treble/releases/download/2026-06-03/LineageOS-23.2_GSI_treble_arm64-ab-GAPPS-20260603.img.xz"},
               {"id":"yaap","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"YAAP 16.2 GAPPS","tag_prefix":"yaap-16.2","zip_prefix":"YAAP-16.2-GAPPS-A16","version":"16.2-20260517","url":"https://github.com/Doze-off/YAAP_treble/releases/download/2026-05-17/YAAP-16.2_GSI_treble_arm64-ab_GAPPS-20260517.img.xz"},
+              # Tier 3 Android 16 QPR2 Aesthetic & Community ROMs (6)
+              {"id":"sakura","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"Project Sakura 16.3 GAPPS","tag_prefix":"sakura-16.3","zip_prefix":"ProjectSakura-16.3-GAPPS-A16","version":"16.3-20260812","url":"https://github.com/Doze-off/ProjectSakura_gsi/releases/download/2026-08-12/Sakura-16.3-GSI_treble_arm64-ab-GAPPS-20260812.img.xz"},
+              {"id":"aviumui","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"AviumUI 16.2.1 GAPPS","tag_prefix":"aviumui-16.2.1","zip_prefix":"AviumUI-16.2.1-GAPPS-A16","version":"16.2.1-20260628","url":"https://github.com/Doze-off/AviumUI_gsi/releases/download/2026-06-28/AviumUI-16.2.1-GSI_treble_arm64-ab-GAPPS-20260628.img.xz"},
+              {"id":"clover","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"The Clover Project 3.11 GAPPS","tag_prefix":"clover-3.11","zip_prefix":"CloverProject-3.11-GAPPS-A16","version":"3.11-20260611","url":"https://github.com/Doze-off/Clover_treble/releases/download/2026-06-11/Clover-3.11-GSI_treble_arm64-ab-GAPPS-20260611.img.xz"},
+              {"id":"genesis","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"GenesisOS 5.0 GAPPS","tag_prefix":"genesis-5.0","zip_prefix":"GenesisOS-5.0-GAPPS-A16","version":"5.0-20260529","url":"https://github.com/Doze-off/Genesis_treble/releases/download/2026-05-29/Genesis-5.0_GSI_treble_arm64-ab-GAPPS-PL-20260529.img.xz"},
+              {"id":"ayakaui","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"AyakaUI 16.2 GAPPS","tag_prefix":"ayakaui-16.2","zip_prefix":"AyakaUI-16.2-GAPPS-A16","version":"16.2-20260816","url":"https://github.com/Doze-off/AyakaUI_GSI/releases/download/2026-08-16/AyakaUI-16.2-GSI_treble_arm64-ab-GAPPS-20260816.img.xz"},
+              {"id":"circle","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"Project CiRCLE 1.2 GAPPS","tag_prefix":"circle-1.2","zip_prefix":"ProjectCiRCLE-1.2-GAPPS-A16","version":"1.2-20260816","url":"https://github.com/Doze-off/Project-CiRCLE_gsi/releases/download/2026-08-16/ProjectCiRCLE-1.2-GSI_treble_arm64-ab-GAPPS-20260816.img.xz"},
           ]
 
           target = os.environ.get("TARGET", "batch_new_all").strip()
           if target == "all":
               chosen = ALL
           elif target == "batch_new_all":
-              chosen = [x for x in ALL if x["group"] in ("a17_new", "a16_new")]
+              chosen = [x for x in ALL if x["group"] in ("a17_new", "a16_new", "a16_tier3")]
           elif target == "batch_a17_new":
               chosen = [x for x in ALL if x["group"] == "a17_new"]
           elif target == "batch_a16_new":
               chosen = [x for x in ALL if x["group"] == "a16_new"]
+          elif target == "batch_tier3":
+              chosen = [x for x in ALL if x["group"] == "a16_tier3"]
           else:
               ids = {s.strip().lower() for s in target.split(",") if s.strip()}
               chosen = [x for x in ALL if x["id"] in ids]
