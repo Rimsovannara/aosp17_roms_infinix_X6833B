@@ -1,4 +1,4 @@
-name: Build AOSP 16 & 17 ROMs (Infinix Note 30 — X6833B)
+name: Build AOSP 15/16/17 ROMs (Infinix Note 30 — X6833B)
 
 on:
   workflow_dispatch:
