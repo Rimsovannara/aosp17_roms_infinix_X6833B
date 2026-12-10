@@ -1,17 +1,13 @@
-name: Build Android 17 AOSP ROMs (Evolution X 12.4 & crDroid 13.1 — X6833B)
+name: Build AOSP 16 & 17 ROMs (Infinix Note 30 — X6833B)
 
 on:
   workflow_dispatch:
     inputs:
       rom_target:
-        description: "Which Android 17 AOSP ROM(s) to build"
+        description: "Targets: batch_new_all (14 new), batch_a17_new (6 A17), batch_a16_new (8 A16), all (16), or comma-separated IDs"
         required: false
-        default: "all"
-        type: choice
-        options:
-          - "all"
-          - "evox"
-          - "crdroid"
+        default: "batch_new_all"
+        type: string
       performance_build:
         description: "Use ro.debuggable=0 (retains ro.adb.secure=0 for ADB debugging)"
         required: false
@@ -25,35 +21,71 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   select:
-    name: Select AOSP 17 build targets
+    name: Select AOSP ROM build targets
     runs-on: ubuntu-22.04
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - id: set-matrix
+        env:
+          TARGET: ${{ inputs.rom_target || 'batch_new_all' }}
         run: |
-          TARGET="${{ inputs.rom_target || 'all' }}"
-          ALL='[
-            {"id":"evox","title":"Evolution X 12.4 GAPPS","tag_prefix":"evox-12.4","zip_prefix":"EvolutionX-12.4-GAPPS-A17","version":"12.4-20261201","url":"https://github.com/Doze-off/EvoX_treble/releases/download/2026-12-01/Evox-12.4-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"},
-            {"id":"crdroid","title":"crDroid 13.1 GAPPS","tag_prefix":"crdroid-13.1","zip_prefix":"crDroid-13.1-GAPPS-A17","version":"13.1-20261202","url":"https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-20261202.img.xz"}
-          ]'
-          if [ "$TARGET" = "all" ]; then
-            MAT=$(echo "$ALL" | jq -c '{include: .}')
-          else
-            MAT=$(echo "$ALL" | jq -c --arg t "$TARGET" '{include: [.[] | select(.id == $t)]}')
-          fi
-          echo "matrix=$MAT" >> "$GITHUB_OUTPUT"
-          echo "Selected matrix: $MAT"
+          python3 - <<'PY'
+          import json, os
+
+          ALL = [
+              # Existing live-verified Android 17 ROMs
+              {"id":"evox","group":"a17_orig","android":"17","sf_subdir":"AOSP-Android17","title":"Evolution X 12.4 GAPPS","tag_prefix":"evox-12.4","zip_prefix":"EvolutionX-12.4-GAPPS-A17","version":"12.4-20261201","url":"https://github.com/Doze-off/EvoX_treble/releases/download/2026-12-01/Evox-12.4-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"},
+              {"id":"crdroid","group":"a17_orig","android":"17","sf_subdir":"AOSP-Android17","title":"crDroid 13.1 GAPPS","tag_prefix":"crdroid-13.1","zip_prefix":"crDroid-13.1-GAPPS-A17","version":"13.1-20261202","url":"https://github.com/Doze-off/crdroid_gsi_treble/releases/download/2026-12-02/crDroid-13.1-GSI_treble_arm64-ab-GAPPS-20261202.img.xz"},
+              # New Dec 2026 Android 17 ROMs (6)
+              {"id":"infinityx","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"Project Infinity-X 4.3 GAPPS","tag_prefix":"infinityx-4.3","zip_prefix":"InfinityX-4.3-GAPPS-A17","version":"4.3-20261205","url":"https://github.com/Doze-off/ProjectInfinity-X_gsi/releases/download/2026-12-05/Infinity-X-4.3-GSI_treble_arm64-ab-GAPPS-Official-20261205.img.xz"},
+              {"id":"pixelos","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"PixelOS 17.0 GAPPS","tag_prefix":"pixelos-17.0","zip_prefix":"PixelOS-17.0-GAPPS-A17","version":"17.0-20261207","url":"https://github.com/Doze-off/PixelOS_GSI_treble/releases/download/2026-12-07/PixelOS-17.0-GSI_treble_arm64-ab-GAPPS-20261207.img.xz"},
+              {"id":"risingos","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"RisingOS Revived 9.0 GAPPS","tag_prefix":"risingos-9.0","zip_prefix":"RisingOS-9.0-GAPPS-A17","version":"9.0-20261207","url":"https://github.com/Doze-off/Rising-revived_treble/releases/download/2026-12-07/RisingOS-9.0-GSI_treble_arm64-ab-GAPPS-20261207.img.xz"},
+              {"id":"derpfest","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"DerpFest 17.0 GAPPS","tag_prefix":"derpfest-17.0","zip_prefix":"DerpFest-17.0-GAPPS-A17","version":"17.0-20261204","url":"https://github.com/Doze-off/Derpfest_treble/releases/download/2026-12-04/Derpfest-17.0-GSI_treble_arm64-ab-GAPPS-20261204.img.xz"},
+              {"id":"mistos","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"Mist-OS 5.2 GAPPS","tag_prefix":"mistos-5.2","zip_prefix":"MistOS-5.2-GAPPS-A17","version":"5.2-20261201","url":"https://github.com/Doze-off/Mist-OS_gsi/releases/download/2026-12-01/Mist-OS-5.2-GSI_treble_arm64-ab-GAPPS-Official-20261201.img.xz"},
+              {"id":"lineage24","group":"a17_new","android":"17","sf_subdir":"AOSP-Android17","title":"LineageOS 24.0 Vanilla","tag_prefix":"lineage-24.0","zip_prefix":"LineageOS-24.0-Vanilla-A17","version":"24.0-20261210","url":"https://github.com/eyzner/LineageOS-GSI/releases/download/lineage-24.0-20261210/lineage-24.0-20261210-UNOFFICIAL-EXT4-arm64_buN4.img.xz"},
+              # New Android 16 QPR2 Performance & Stability ROMs (8)
+              {"id":"axion","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"AxionOS 2.9 GAPPS","tag_prefix":"axion-2.9","zip_prefix":"AxionOS-2.9-GAPPS-A16","version":"2.9-20261017","url":"https://github.com/Doze-off/axion_aosp/releases/download/2026-10-17/Axion-2.9-GSI_treble_arm64-ab-GAPPS-20261017.img.xz"},
+              {"id":"lunaris","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"Lunaris AOSP 3.12 GAPPS","tag_prefix":"lunaris-3.12","zip_prefix":"LunarisAOSP-3.12-GAPPS-A16","version":"3.12-20260920","url":"https://github.com/Doze-off/Lunaris-AOSP_gsi/releases/download/2026-09-20/Lunaris-3.12-GSI_treble_arm64-ab-GAPPS-Official-20260920.img.xz"},
+              {"id":"witaqua","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"WitAqua 3.2 GAPPS","tag_prefix":"witaqua-3.2","zip_prefix":"WitAqua-3.2-GAPPS-A16","version":"3.2-20260920","url":"https://github.com/Doze-off/WitAqua_treble/releases/download/2026-09-20/WitAqua-3.2-GSI_treble_arm64-ab_GAPPS-Official-20260920.img.xz"},
+              {"id":"matrixx","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"Project Matrixx 12.5 GAPPS","tag_prefix":"matrixx-12.5","zip_prefix":"ProjectMatrixx-12.5-GAPPS-A16","version":"12.5-20260710","url":"https://github.com/Doze-off/Matrixx_treble/releases/download/2026-07-10/Matrixx-12.5-GSI_treble_arm64-ab-GAPPS-20260710.img.xz"},
+              {"id":"alphadroid","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"AlphaDroid 4.6 GAPPS","tag_prefix":"alphadroid-4.6","zip_prefix":"AlphaDroid-4.6-GAPPS-A16","version":"4.6-20260710","url":"https://github.com/Doze-off/Alphadroid_gsi/releases/download/2026-07-10/AlphaDroid-4.6_GSI_treble_arm64-ab-GAPPS-20260710.img.xz"},
+              {"id":"voltage","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"VoltageOS 5.11 Vanilla","tag_prefix":"voltage-5.11","zip_prefix":"VoltageOS-5.11-Vanilla-A16","version":"5.11-20260711","url":"https://github.com/Doze-off/voltage_a16_treble/releases/download/2026-07-11-hotfix/Voltage-5.11-GSI_treble_arm64-ab-EXT4-20260711-hotfix.img.xz"},
+              {"id":"lineage23","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"LineageOS 23.2 GAPPS","tag_prefix":"lineage-23.2","zip_prefix":"LineageOS-23.2-GAPPS-A16","version":"23.2-20260603","url":"https://github.com/Doze-off/lineage_treble/releases/download/2026-06-03/LineageOS-23.2_GSI_treble_arm64-ab-GAPPS-20260603.img.xz"},
+              {"id":"yaap","group":"a16_new","android":"16","sf_subdir":"AOSP-Android16","title":"YAAP 16.2 GAPPS","tag_prefix":"yaap-16.2","zip_prefix":"YAAP-16.2-GAPPS-A16","version":"16.2-20260517","url":"https://github.com/Doze-off/YAAP_treble/releases/download/2026-05-17/YAAP-16.2_GSI_treble_arm64-ab_GAPPS-20260517.img.xz"},
+          ]
+
+          target = os.environ.get("TARGET", "batch_new_all").strip()
+          if target == "all":
+              chosen = ALL
+          elif target == "batch_new_all":
+              chosen = [x for x in ALL if x["group"] in ("a17_new", "a16_new")]
+          elif target == "batch_a17_new":
+              chosen = [x for x in ALL if x["group"] == "a17_new"]
+          elif target == "batch_a16_new":
+              chosen = [x for x in ALL if x["group"] == "a16_new"]
+          else:
+              ids = {s.strip().lower() for s in target.split(",") if s.strip()}
+              chosen = [x for x in ALL if x["id"] in ids]
+
+          if not chosen:
+              raise SystemExit(f"No matching ROM targets for input: {target!r}")
+
+          mat = json.dumps({"include": chosen}, separators=(",", ":"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"matrix={mat}\n")
+          print(f"Selected {len(chosen)} targets:", [x["id"] for x in chosen])
+          PY
 
   build:
-    name: Build ${{ matrix.title }} -> Infinix Note 30 (X6833B)
+    name: Build ${{ matrix.title }} (A${{ matrix.android }}) -> X6833B
     needs: select
     runs-on: ubuntu-22.04
     strategy:
@@ -61,10 +93,10 @@ jobs:
       matrix: ${{ fromJson(needs.select.outputs.matrix) }}
 
     env:
-      WORK_DIR: /home/runner/aosp17_work
-      TOOLS_DIR: /home/runner/aosp17_tools
-      OUT_DIR: /home/runner/aosp17_out
-      MNT_DIR: /mnt/aosp17_sys
+      WORK_DIR: /home/runner/aosp_work
+      TOOLS_DIR: /home/runner/aosp_tools
+      OUT_DIR: /home/runner/aosp_out
+      MNT_DIR: /mnt/aosp_sys
 
     steps:
       - name: Checkout repository
@@ -85,11 +117,11 @@ jobs:
             chmod +x "$TOOLS_DIR/build-tools/aapt2" "$TOOLS_DIR/build-tools/zipalign" "$TOOLS_DIR/build-tools/apksigner"
           fi
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
-          sudo apt-get update
-          sudo apt-get install -y aria2 attr e2fsprogs pigz python3 unzip xz-utils zip android-sdk-libsparse-utils
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aria2 attr e2fsprogs pigz python3 unzip xz-utils zip android-sdk-libsparse-utils
           df -h
 
-      - name: Download & decompress ${{ matrix.title }} (Android 17)
+      - name: Download & decompress ${{ matrix.title }} (Android ${{ matrix.android }})
         run: |
           echo "Downloading ${{ matrix.url }} ..."
           aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 -d "$WORK_DIR" -o rom.img.xz "${{ matrix.url }}"
@@ -108,7 +140,7 @@ jobs:
           ls -lh "$WORK_DIR/system.img"
           df -h
 
-      - name: Prepare rw EXT4 image and apply X6833B Android 17 + Champion 120Hz patches
+      - name: Prepare rw EXT4 image and apply X6833B + Champion 120Hz patches
         run: |
           # Verify EXT4 magic at offset 1080 (0xef53)
           EXT4_MAGIC=$(python3 -c "import struct; f=open('$WORK_DIR/system.img','rb'); f.seek(1080); print(hex(struct.unpack('<H', f.read(2))[0]))")
@@ -211,8 +243,8 @@ jobs:
           SF_USERNAME: ${{ secrets.SF_USERNAME }}
           SF_PROJECT: ${{ secrets.SF_PROJECT }}
           SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_SUBDIR: ${{ matrix.sf_subdir }}
         run: |
-          source config/x6833b.env
           if [ -z "$SF_USERNAME" ] || [ -z "$SF_PROJECT" ] || [ -z "$SF_SSH_KEY" ]; then
             echo "SourceForge secrets not configured; skipping."
             exit 0
@@ -222,12 +254,31 @@ jobs:
           printf '%s\n' "$SF_SSH_KEY" | tr -d '\r' > ~/.ssh/sf_key
           chmod 600 ~/.ssh/sf_key
           ssh-keyscan -H frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
-          DEST_PATH="/home/frs/project/${SF_PROJECT}/${SF_SUBDIR}/"
-          cp "$OUT_DIR/SHA256SUMS.txt" "$OUT_DIR/${ZIP_NAME}.sha256"
-          rsync -avP --timeout=120 \
-            -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30" \
-            "$OUT_DIR/$ZIP_NAME" "$OUT_DIR/${ZIP_NAME}.sha256" \
-            "${SF_USERNAME}@frs.sourceforge.net:${DEST_PATH}"
+
+          # Stage inside SF_SUBDIR so rsync auto-creates AOSP-Android16 / AOSP-Android17 cleanly on FRS
+          PUSH_ROOT="/tmp/sf_push"
+          mkdir -p "$PUSH_ROOT/$SF_SUBDIR"
+          cp "$OUT_DIR/$ZIP_NAME" "$PUSH_ROOT/$SF_SUBDIR/"
+          cp "$OUT_DIR/SHA256SUMS.txt" "$PUSH_ROOT/$SF_SUBDIR/${ZIP_NAME}.sha256"
+
+          OK=0
+          for attempt in 1 2 3 4; do
+            echo "SourceForge upload attempt ${attempt}/4 -> ${SF_SUBDIR}/${ZIP_NAME}..."
+            if rsync -avP --timeout=180 \
+              -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30" \
+              "$PUSH_ROOT/$SF_SUBDIR" \
+              "${SF_USERNAME}@frs.sourceforge.net:/home/frs/project/${SF_PROJECT}/"; then
+              OK=1
+              break
+            fi
+            WAIT=$((10 + RANDOM % 25))
+            echo "Retry in ${WAIT}s..."
+            sleep "$WAIT"
+          done
+          if [ "$OK" -ne 1 ]; then
+            echo "::error::SourceForge upload failed after 4 attempts!"
+            exit 1
+          fi
           echo "SF_URL=https://sourceforge.net/projects/${SF_PROJECT}/files/${SF_SUBDIR}/${ZIP_NAME}/download" >> "$GITHUB_ENV"
 
       - name: Publish to GitHub Releases (single unsplit ZIP + 1-click SourceForge link)
@@ -260,24 +311,36 @@ jobs:
               printf -- '- Flash directly in **OrangeFox / TWRP / PBRP / SHRP** → **Wipe → Format Data** (first install) → **Reboot System**.\n\n'
             fi
             cat <<EOF
-          ## ${{ matrix.title }} (${{ matrix.version }} / Android 17) for Infinix Note 30 (\`X6833B\`)
+          ## ${{ matrix.title }} (Android ${{ matrix.android }} — \`${{ matrix.version }}\`) for Infinix Note 30 (\`X6833B\`)
 
-          > **Status:** CI-built and verified (EXT4 \`e2fsck -fn\`, SELinux xattrs, binary patches, super partition budget). Ready for on-device hardware testing on Infinix Note 30 (\`X6833B\`, stock Android 14/12 VNDK 31 vendor). Does **not** include root.
+          > **Status:** CI-built and verified (EXT4 \`e2fsck -fn\`, SELinux xattrs, binary patches, super partition budget). Built on the proven \`X6833B\` AOSP pipeline (stock Android 14 / VNDK 31 vendor). Does **not** include root.
 
           ${NOTE}
 
           ### X6833B Patches & Helio G99 Champion 120 Hz Tuning Baked In
-          - **Android 17 on Linux 5.10 Fixes**: Binary-patched 64-bit & 32-bit \`libutils.so\` (\`epoll_pwait2\` → \`epoll_pwait\`), Linux \`5.10\` BPF / \`apexd\` non-blocking init shims, \`VNDK 31\` VINTF check, and HWC 2.3 \`libsurfaceflinger.so\` patch.
+          - **Linux 5.10 Compatibility Fixes**: Binary-patched 64-bit & 32-bit \`libutils.so\` (\`epoll_pwait2\` → \`epoll_pwait\` when used), Linux \`5.10\` BPF / \`apexd\` non-blocking init shims, \`VNDK 31\` VINTF registration, and HWC 2.3 \`libsurfaceflinger.so\` patch.
           - **X6833B Display & Backlight**: Signed \`X6833BFrameworkResOverlay.apk\` (12-bit IPS LCD backlight + exact X6833B auto-brightness curve + OLED AOD disabled) + \`ro.vendor.transsion.backlight_hal.optimization=1\` + \`460\` DPI.
           - **Helio G99 Champion 120 Hz Smoothness Stack**: Native Skia Vulkan HWUI (\`skiavk\`), single-pass \`Kawase\` blur, \`2 ms\` HWC min duration, \`11.1 / 13.8–16.6 ms\` SF pacing, \`acquired_buffers=4\`, \`has_wide_color_display=false\`, \`sf.cpupolicy=0\`, GED fast GPU DVFS, FPSGO 120 Hz rescue, \`6 ms\` CFS preemption, EAS \`uclamp\` (\`display=35%\`, \`fg=15%\`, \`rt=360\`), lockless UFS \`none\`, USAP pool, and LITTLE-core \`dex2oat\` isolation.
-          - **1-Click Dynamic-Partition Recovery Installer**: Automatically resizes \`product\` & \`system_ext\` to \`0\` (so Treble's internal \`/product → /system/product\` works seamlessly), expands \`system\` on the active slot, flashes the patched image, and backs up + disables \`vbmeta\` AVB flags.
+          - **1-Click Dynamic-Partition Recovery Installer**: Automatically resizes \`product\` & \`system_ext\` to \`0\`, expands \`system\` on the active slot, flashes the patched image, and backs up + disables \`vbmeta\` AVB flags.
 
           ### Safety Guarantees
           - Never touches \`vendor\`, \`vendor_dlkm\`, \`odm_dlkm\`, \`boot\` (preserves KernelSU-Next/Magisk), \`vendor_boot\` (recovery), \`proinfo\`, or \`nvram\`.
           EOF
           } > "$NOTES_FILE"
 
-          gh release create "$TAG" "$ASSETS_DIR"/* \
-            --prerelease \
-            --title "${{ matrix.title }} (${{ matrix.version }} / A17) for Infinix Note 30 (X6833B) — r${GITHUB_RUN_NUMBER}" \
-            --notes-file "$NOTES_FILE"
+          GH_OK=0
+          for attempt in 1 2 3; do
+            if gh release create "$TAG" "$ASSETS_DIR"/* \
+              --title "${{ matrix.title }} (Android ${{ matrix.android }}) for Infinix Note 30 (X6833B) — r${GITHUB_RUN_NUMBER}" \
+              --notes-file "$NOTES_FILE"; then
+              GH_OK=1
+              break
+            fi
+            WAIT=$((6 + RANDOM % 15))
+            echo "gh release create retry ${attempt}/3 in ${WAIT}s..."
+            sleep "$WAIT"
+          done
+          if [ "$GH_OK" -ne 1 ]; then
+            echo "::error::gh release create failed after 3 attempts!"
+            exit 1
+          fi
