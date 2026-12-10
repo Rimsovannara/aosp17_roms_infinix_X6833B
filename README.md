@@ -17,7 +17,7 @@
 | :--- | :---: | :---: | :--- | :--- |
 | **Evolution X 12.4** *(live-verified, 77s boot)* | GAPPS | `1.95 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/EvolutionX-12.4-GAPPS-A17-12.4-20261201-X6833B-r3.zip/download) | [`evox-12.4-r3`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/evox-12.4-r3) |
 | **crDroid 13.1** *(live-verified, 56s boot)* | GAPPS | `1.63 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/crDroid-13.1-GAPPS-A17-13.1-20261202-X6833B-r3.zip/download) | [`crdroid-13.1-r3`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/crdroid-13.1-r3) |
-| **Project Infinity-X 4.3** | GAPPS | `1.93 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/InfinityX-4.3-GAPPS-A17-4.3-20261205-X6833B-r4.zip/download) | [`infinityx-4.3-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/infinityx-4.3-r4) |
+| **Project Infinity-X 4.3** *(live-verified, 120 Hz, NFC OK)* | GAPPS | `1.93 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/InfinityX-4.3-GAPPS-A17-4.3-20261205-X6833B-r4.zip/download) | [`infinityx-4.3-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/infinityx-4.3-r4) |
 | **PixelOS 17.0** | GAPPS | `1.93 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/PixelOS-17.0-GAPPS-A17-17.0-20261207-X6833B-r4.zip/download) | [`pixelos-17.0-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/pixelos-17.0-r4) |
 | **RisingOS Revived 9.0** | GAPPS | `2.09 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/RisingOS-9.0-GAPPS-A17-9.0-20261207-X6833B-r4.zip/download) | [`risingos-9.0-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/risingos-9.0-r4) |
 | **DerpFest 17.0** | GAPPS | `2.23 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android17/DerpFest-17.0-GAPPS-A17-17.0-20261204-X6833B-r4.zip/download) | [`derpfest-17.0-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/derpfest-17.0-r4) |
@@ -32,7 +32,7 @@
 
 | ROM | Variant | Size | Direct Single-ZIP Download | GitHub Release |
 | :--- | :---: | :---: | :--- | :--- |
-| **AxionOS 2.9** | GAPPS | `1.55 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android16/AxionOS-2.9-GAPPS-A16-2.9-20261017-X6833B-r4.zip/download) | [`axion-2.9-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/axion-2.9-r4) |
+| **AxionOS 2.9** *(live-verified, 59s boot, 120 Hz, NFC fixed)* | GAPPS | `1.55 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android16/AxionOS-2.9-GAPPS-A16-2.9-20261017-X6833B-r1.zip/download) | [`axion-2.9-r1`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/axion-2.9-r1) |
 | **Lunaris AOSP 3.12** | GAPPS | `1.95 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android16/LunarisAOSP-3.12-GAPPS-A16-3.12-20260920-X6833B-r4.zip/download) | [`lunaris-3.12-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/lunaris-3.12-r4) |
 | **WitAqua 3.2** | GAPPS | `1.30 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android16/WitAqua-3.2-GAPPS-A16-3.2-20260920-X6833B-r4.zip/download) | [`witaqua-3.2-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/witaqua-3.2-r4) |
 | **Project Matrixx 12.5** | GAPPS | `2.15 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android16/ProjectMatrixx-12.5-GAPPS-A16-12.5-20260710-X6833B-r4.zip/download) | [`matrixx-12.5-r4`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/matrixx-12.5-r4) |
@@ -58,7 +58,7 @@
 
 | ROM | Variant | Size | Direct Single-ZIP Download | GitHub Release |
 | :--- | :---: | :---: | :--- | :--- |
-| **Halcyon 15.1** | GAPPS | `1.21 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android15/Halcyon-15.1-GAPPS-A15-15.1-20250608-X6833B-r6.zip/download) | [`halcyon-15.1-r6`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/halcyon-15.1-r6) |
+| **Halcyon 15.1** *(live-verified, 0 crashes, full HW)* | GAPPS | `1.21 GiB` | [**Download Single ZIP**](https://sourceforge.net/projects/infinix-x6833b-roms/files/AOSP-Android15/Halcyon-15.1-GAPPS-A15-15.1-20250608-X6833B-r6.zip/download) | [`halcyon-15.1-r6`](https://github.com/Rimsovannara/aosp_roms_infinix_X6833B/releases/tag/halcyon-15.1-r6) |
 
 ---
 
@@ -81,7 +81,7 @@
 
 - **Linux `5.10` Kernel Compatibility:** Binary-patched `libutils.so` (`epoll_pwait2` → `epoll_pwait` on Android 17), non-blocking BPF/`apexd` init shims, `VNDK 31` VINTF registration, and HWC 2.3 `libsurfaceflinger.so` fix.
 - **Display & Backlight:** `1080×2460 @ 120 / 90 / 60 Hz`, `460 DPI`, pitch-black screen off (`BL=0`), full `0–4095` 12-bit IPS LCD brightness & exact X6833B auto-brightness via signed `X6833BFrameworkResOverlay.apk`.
-- **Full Hardware:** Dual-SIM 4G LTE RIL/Baseband, Wi-Fi, Bluetooth, Cameras, Side Fingerprint, Audio, USB MTP/ADB.
+- **Full Hardware:** Dual-SIM 4G LTE RIL/Baseband, Wi-Fi, Bluetooth, NFC (`ro.nfc.get_caps_supported=false` fix for NXP HIDL 1.2), Cameras, Side Fingerprint, Audio, USB MTP/ADB.
 - **Performance:** Mali-G57 Skia Vulkan HWUI (`skiavk`), single-pass Kawase blur, Helio G99 Champion `120 Hz` SurfaceFlinger / GED / FPSGO / EAS `uclamp` / lockless UFS tuning.
 
 ---
