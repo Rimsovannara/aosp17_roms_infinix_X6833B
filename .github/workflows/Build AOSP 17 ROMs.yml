@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       rom_target:
-        description: "Targets: batch_new_all (20 new), batch_a17_new (6 A17), batch_a16_new (8 A16), batch_tier3 (6 A16), all (22), or comma-separated IDs"
+        description: "Targets: batch_new_all (28), batch_a17_new (6), batch_a16_new (8), batch_tier3 (6), batch_tier4 (8), all (30), or comma-separated IDs"
         required: false
-        default: "batch_new_all"
+        default: "batch_tier4"
         type: string
       performance_build:
         description: "Use ro.debuggable=0 (retains ro.adb.secure=0 for ADB debugging)"
@@ -67,19 +67,30 @@ jobs:
               {"id":"genesis","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"GenesisOS 5.0 GAPPS","tag_prefix":"genesis-5.0","zip_prefix":"GenesisOS-5.0-GAPPS-A16","version":"5.0-20260529","url":"https://github.com/Doze-off/Genesis_treble/releases/download/2026-05-29/Genesis-5.0_GSI_treble_arm64-ab-GAPPS-PL-20260529.img.xz"},
               {"id":"ayakaui","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"AyakaUI 16.2 GAPPS","tag_prefix":"ayakaui-16.2","zip_prefix":"AyakaUI-16.2-GAPPS-A16","version":"16.2-20260816","url":"https://github.com/Doze-off/AyakaUI_GSI/releases/download/2026-08-16/AyakaUI-16.2-GSI_treble_arm64-ab-GAPPS-20260816.img.xz"},
               {"id":"circle","group":"a16_tier3","android":"16","sf_subdir":"AOSP-Android16","title":"Project CiRCLE 1.2 GAPPS","tag_prefix":"circle-1.2","zip_prefix":"ProjectCiRCLE-1.2-GAPPS-A16","version":"1.2-20260816","url":"https://github.com/Doze-off/Project-CiRCLE_gsi/releases/download/2026-08-16/ProjectCiRCLE-1.2-GSI_treble_arm64-ab-GAPPS-20260816.img.xz"},
+              # Tier 4 Android 15/16/17 Community & Reference AOSP ROMs (8)
+              {"id":"restlessos","group":"tier4","android":"17","sf_subdir":"AOSP-Android17","title":"RestlessOS 17.0","tag_prefix":"restlessos-17.0","zip_prefix":"RestlessOS-17.0-A17","version":"17.0-20261102","url":"https://github.com/cawilliamson/treble_restlessos/releases/download/17.0.0-202611021750/RestlessOS-arm64-ab-17.0.0-202611021750.img.xz"},
+              {"id":"bestgsi","group":"tier4","android":"17","sf_subdir":"AOSP-Android17","title":"BestGSI 17 QPR0 (VNDK31+)","tag_prefix":"bestgsi-17.0","zip_prefix":"BestGSI-17-VNDK31-A17","version":"17.0-20261121","url":"https://github.com/amintum/BestGSI/releases/download/17QPR0/BestGSI_vndk31plus_Arm64_AB.img.xz"},
+              {"id":"mikuui","group":"tier4","android":"16","sf_subdir":"AOSP-Android16","title":"Miku UI 16 GAPPS","tag_prefix":"mikuui-16.0","zip_prefix":"MikuUI-16-GAPPS-A16","version":"16.0-20260921","url":"https://github.com/hhsbjbsj/Miku-GSI/releases/download/v2026.09.21/miku_ui_gapps_arm64_ab_treble_fixed.img.zip"},
+              {"id":"poncesaosp","group":"tier4","android":"16","sf_subdir":"AOSP-Android16","title":"Pure AOSP 16.0 GAPPS (Ponces)","tag_prefix":"aosp-ponces-16.0","zip_prefix":"PureAOSP-16.0-GAPPS-A16","version":"16.0-20250625","url":"https://github.com/ponces/treble_aosp/releases/download/v2025.06.25/aosp-arm64-ab-gapps-16.0-20250625.img.xz"},
+              {"id":"trebledroid","group":"tier4","android":"16","sf_subdir":"AOSP-Android16","title":"TrebleDroid Pure AOSP 16 Vanilla","tag_prefix":"trebledroid-16.0","zip_prefix":"TrebleDroid-16.0-Vanilla-A16","version":"16.0-20250617","url":"https://github.com/TrebleDroid/treble_experimentations/releases/download/ci-20250617/system-td-arm64-vanilla.img.xz"},
+              {"id":"euclidos","group":"tier4","android":"16","sf_subdir":"AOSP-Android16","title":"EuclidOS 3.1 GAPPS","tag_prefix":"euclidos-3.1","zip_prefix":"EuclidOS-3.1-GAPPS-A16","version":"3.1-20260111","url":"https://github.com/Doze-off/EuclidOS_gsi/releases/download/2026-01-11/EuclidOS-3.1_GSI_treble_arm64-ab_GAPPS-20260111.img.xz"},
+              {"id":"luminedroid","group":"tier4","android":"16","sf_subdir":"AOSP-Android16","title":"LumineDroid GAPPS","tag_prefix":"luminedroid-16.0","zip_prefix":"LumineDroid-16-GAPPS-A16","version":"16.0-20260305","url":"https://github.com/Doze-off/luminedroid_gsi/releases/download/2025-03-05/LumineDroid-brynx_GSI_treble_arm64-ab_GAPPS-20260305.img.xz"},
+              {"id":"halcyon","group":"tier4","android":"15","sf_subdir":"AOSP-Android15","title":"Halcyon 15.1 GAPPS","tag_prefix":"halcyon-15.1","zip_prefix":"Halcyon-15.1-GAPPS-A15","version":"15.1-20250608","url":"https://github.com/Doze-off/halcyon_treble/releases/download/2025-06-08/Halcyon-15.1_treble_arm64_bgN-ab.img.xz"},
           ]
 
-          target = os.environ.get("TARGET", "batch_new_all").strip()
+          target = os.environ.get("TARGET", "batch_tier4").strip()
           if target == "all":
               chosen = ALL
           elif target == "batch_new_all":
-              chosen = [x for x in ALL if x["group"] in ("a17_new", "a16_new", "a16_tier3")]
+              chosen = [x for x in ALL if x["group"] in ("a17_new", "a16_new", "a16_tier3", "tier4")]
           elif target == "batch_a17_new":
               chosen = [x for x in ALL if x["group"] == "a17_new"]
           elif target == "batch_a16_new":
               chosen = [x for x in ALL if x["group"] == "a16_new"]
           elif target == "batch_tier3":
               chosen = [x for x in ALL if x["group"] == "a16_tier3"]
+          elif target == "batch_tier4":
+              chosen = [x for x in ALL if x["group"] == "tier4"]
           else:
               ids = {s.strip().lower() for s in target.split(",") if s.strip()}
               chosen = [x for x in ALL if x["id"] in ids]
@@ -132,11 +143,34 @@ jobs:
 
       - name: Download & decompress ${{ matrix.title }} (Android ${{ matrix.android }})
         run: |
-          echo "Downloading ${{ matrix.url }} ..."
-          aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 -d "$WORK_DIR" -o rom.img.xz "${{ matrix.url }}"
-          echo "Decompressing rom.img.xz ..."
-          xz -dc -T0 "$WORK_DIR/rom.img.xz" > "$WORK_DIR/system.img"
-          rm -f "$WORK_DIR/rom.img.xz"
+          URL="${{ matrix.url }}"
+          echo "Downloading $URL ..."
+          case "$URL" in
+            *.zip)
+              aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 -d "$WORK_DIR" -o rom.zip "$URL"
+              mkdir -p "$WORK_DIR/unzipped"
+              unzip -o "$WORK_DIR/rom.zip" -d "$WORK_DIR/unzipped"
+              rm -f "$WORK_DIR/rom.zip"
+              IMG_FOUND=$(find "$WORK_DIR/unzipped" -type f -name '*.img' | head -n 1)
+              if [ -z "$IMG_FOUND" ]; then
+                echo "::error::No .img found inside downloaded zip!"
+                exit 1
+              fi
+              mv "$IMG_FOUND" "$WORK_DIR/system.img"
+              rm -rf "$WORK_DIR/unzipped"
+              ;;
+            *.gz)
+              aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 -d "$WORK_DIR" -o rom.img.gz "$URL"
+              pigz -dc "$WORK_DIR/rom.img.gz" > "$WORK_DIR/system.img"
+              rm -f "$WORK_DIR/rom.img.gz"
+              ;;
+            *)
+              aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 -d "$WORK_DIR" -o rom.img.xz "$URL"
+              echo "Decompressing rom.img.xz ..."
+              xz -dc -T0 "$WORK_DIR/rom.img.xz" > "$WORK_DIR/system.img"
+              rm -f "$WORK_DIR/rom.img.xz"
+              ;;
+          esac
 
           # Convert Android sparse image if needed
           MAGIC=$(python3 -c "import struct; print(hex(struct.unpack('<I', open('$WORK_DIR/system.img','rb').read(4))[0]))")
@@ -151,11 +185,33 @@ jobs:
 
       - name: Prepare rw EXT4 image and apply X6833B + Champion 120Hz patches
         run: |
-          # Verify EXT4 magic at offset 1080 (0xef53)
+          # Check EXT4 (0xef53 @ 1080) or EROFS (0xe0f5e1e2 @ 1024)
           EXT4_MAGIC=$(python3 -c "import struct; f=open('$WORK_DIR/system.img','rb'); f.seek(1080); print(hex(struct.unpack('<H', f.read(2))[0]))")
-          echo "EXT4 superblock magic: $EXT4_MAGIC"
+          EROFS_MAGIC=$(python3 -c "import struct; f=open('$WORK_DIR/system.img','rb'); f.seek(1024); print(hex(struct.unpack('<I', f.read(4))[0]))")
+          echo "EXT4 magic: $EXT4_MAGIC | EROFS magic: $EROFS_MAGIC"
+          if [ "$EXT4_MAGIC" != "0xef53" ] && [ "$EROFS_MAGIC" = "0xe0f5e1e2" ]; then
+            echo "Detected EROFS image -> converting to rw EXT4 while preserving SELinux xattrs..."
+            sudo mkdir -p /mnt/erofs_src /mnt/ext4_dst
+            sudo mount -t erofs -o ro,loop "$WORK_DIR/system.img" /mnt/erofs_src
+            SRC_MB=$(sudo du -sm /mnt/erofs_src | awk '{print $1}')
+            NEW_MB=$((SRC_MB + 1024))
+            echo "EROFS unpacked content: ${SRC_MB} MiB -> creating ${NEW_MB} MiB EXT4..."
+            truncate -s "${NEW_MB}M" "$WORK_DIR/system_ext4.img"
+            mke2fs -t ext4 -b 4096 -O ^has_journal,^metadata_csum -L system "$WORK_DIR/system_ext4.img"
+            sudo mount -o loop,rw "$WORK_DIR/system_ext4.img" /mnt/ext4_dst
+            sudo cp -a --preserve=all /mnt/erofs_src/. /mnt/ext4_dst/
+            ROOT_CTX=$(sudo getfattr --only-values -n security.selinux /mnt/erofs_src 2>/dev/null | tr -d '\0' || true)
+            if [ -n "$ROOT_CTX" ]; then
+              sudo setfattr -n security.selinux -v "$ROOT_CTX" /mnt/ext4_dst || true
+            fi
+            sync
+            sudo umount /mnt/ext4_dst
+            sudo umount /mnt/erofs_src
+            mv "$WORK_DIR/system_ext4.img" "$WORK_DIR/system.img"
+            EXT4_MAGIC=$(python3 -c "import struct; f=open('$WORK_DIR/system.img','rb'); f.seek(1080); print(hex(struct.unpack('<H', f.read(2))[0]))")
+          fi
           if [ "$EXT4_MAGIC" != "0xef53" ]; then
-            echo "::error::Expected EXT4 Treble system.img (0xef53), got $EXT4_MAGIC"
+            echo "::error::Expected EXT4 or EROFS Treble system.img, got EXT4=$EXT4_MAGIC EROFS=$EROFS_MAGIC"
             exit 1
           fi
 
